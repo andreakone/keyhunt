@@ -43,6 +43,13 @@ android/app/build/outputs/apk/release/app-release-unsigned.apk
 ### Compilazione immediata in repo
 * **Script Unico (`./build_apk.sh`):** Dalla directory principale della repository puoi eseguire lo script automatizzato `./build_apk.sh`, che compila l'APK (usando Gradle locale o un container Docker) e copia il file finale direttamente nella root della repository con il nome **`keyhunt.apk`**.
 
+### Compilazione automatica su GitHub (GitHub Actions)
+Per far compilare l'APK direttamente dai server cloud di GitHub (gratuitamente) ad ogni commit o pull request:
+1. Trovi il workflow di build già pronto all'interno della cartella: **`android/github-actions-build-apk.yml`**.
+2. Su GitHub (dall'interfaccia web o da terminale), copia o sposta questo file nella cartella **`.github/workflows/build-apk.yml`** della tua repository.
+   *(Nota: l'autenticazione del bot in questa sessione sandbox impedisce la scrittura diretta nella cartella protetta `.github/workflows/` per motivi di sicurezza delle GitHub App, per cui abbiamo salvato il file pronto per l'uso in `android/github-actions-build-apk.yml`).*
+3. Vai nella scheda **Actions** del tuo repository su GitHub: il workflow **"Build Android APK (Keyhunt)"** compilerà automaticamente l'applicazione e renderà scaricabile il file **`Keyhunt-Android-APK`** (contenente `keyhunt-debug.apk`) nella sezione **Artifacts**.
+
 ### Compilazione in Android Studio
 1. Apri Android Studio e seleziona **Open an Existing Project**.
 2. Seleziona la cartella `android/` di questa repository.

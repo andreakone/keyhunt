@@ -1,0 +1,71 @@
+# ==============================================================================
+# Workflow GitHub Actions per la compilazione automatica dell'APK Android
+# ==============================================================================
+# PER ATTIVARLO SU GITHUB:
+# 1. Copia o sposta questo file nella cartella ".github/workflows/" del tuo
+#    repository GitHub (es. ".github/workflows/build-apk.yml").
+# 2. Ad ogni commit, Pull Request, o cliccando "Run workflow" dalla scheda
+#    "Actions" di GitHub, il server cloud compilerà automaticamente l'APK!
+# ==============================================================================
+
+name: Build Android APK (Keyhunt)
+
+on:
+  push:
+    branches: [ "main", "arena/*" ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch: # Consente l'avvio manuale dal pulsante "Run workflow" su GitHub
+
+jobs:
+  build-apk:
+    name: Compilazione APK Nativo (NDK + Kotlin)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Rendi gradlew eseguibile
+        run: chmod +x android/gradlew
+
+      - name: Compila APK (Debug & Release) con Gradle + NDK
+        working-directory: ./android
+        run: |
+          ./gradlew assembleDebug assembleRelease --stacktrace
+
+      - name: Rinomina APK compilato in keyhunt.apk
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk ./keyhunt-debug.apk
+          cp android/app/build/outputs/apk/release/app-release-unsigned.apk ./keyhunt-release-unsigned.apk
+
+      - name: Carica APK come Artifact scaricabile da GitHub
+        uses: actions/upload-artifact@v4
+        with:
+          name: Keyhunt-Android-APK
+          path: |
+            android/app/build/outputs/apk/debug/*.apk
+            android/app/build/outputs/apk/release/*.apk
+            keyhunt-debug.apk
+            keyhunt-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Pubblica APK nella Release GitHub (se tag v*.*.*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            keyhunt-debug.apk
+            keyhunt-release-unsigned.apk

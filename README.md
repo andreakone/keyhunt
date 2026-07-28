@@ -119,7 +119,8 @@ This version also could have some bugs. please report it.
 
 Keyhunt now natively supports ARM64 / AArch64 mobile devices:
 - **APK App (GUI + Foreground Service):** Check the [`android/`](android/README.md) directory for an optimized Android Studio project with a native NDK C++ engine, real-time terminal output, and WakeLock support.
-  - **One-command Build:** Run `./build_apk.sh` on any system with Docker or Android SDK to generate `keyhunt.apk` directly in the repository root.
+  - **GitHub Actions CI/CD Build:** Check [`android/github-actions-build-apk.yml`](android/github-actions-build-apk.yml) for a ready-to-use GitHub Actions workflow that compiles `keyhunt.apk` automatically on GitHub's servers and makes it downloadable as an Artifact.
+  - **One-command Local/Docker Build:** Run `./build_apk.sh` on any system with Docker or Android SDK to generate `keyhunt.apk` directly in the repository root.
 - **Termux (CLI):** You can build directly on an Android ARM64 device inside Termux using:
   ```bash
   ./build_termux.sh
