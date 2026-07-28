@@ -1,3 +1,10 @@
+UNAME_M := $(shell uname -m)
+ifneq ($(filter x86_64 i386 i686,$(UNAME_M)),)
+  SSE_FLAGS := -mssse3
+else
+  SSE_FLAGS :=
+endif
+
 default:
 	g++ -m64 -march=native -mtune=native -mssse3 -Wall -Wextra -Wno-deprecated-copy -Ofast -ftree-vectorize -flto -c oldbloom/bloom.cpp -o oldbloom.o
 	g++ -m64 -march=native -mtune=native -mssse3 -Wall -Wextra -Wno-deprecated-copy -Ofast -ftree-vectorize -flto -c bloom/bloom.cpp -o bloom.o
@@ -20,7 +27,7 @@ default:
 	g++ -m64 -march=native -mtune=native -mssse3 -Wall -Wextra -Wno-deprecated-copy -Ofast -ftree-vectorize -o keyhunt keyhunt.cpp base58.o rmd160.o hash/ripemd160.o hash/ripemd160_sse.o hash/sha256.o hash/sha256_sse.o bloom.o oldbloom.o xxhash.o util.o Int.o  Point.o SECP256K1.o  IntMod.o  Random.o IntGroup.o sha3.o keccak.o  -lm -lpthread
 	rm -r *.o
 clean:
-	rm keyhunt
+	rm -f keyhunt *.o
 legacy:
 	g++ -march=native -mtune=native -Wall -Wextra -Ofast -ftree-vectorize -flto -c oldbloom/bloom.cpp -o oldbloom.o
 	g++ -march=native -mtune=native -Wall -Wextra -Ofast -ftree-vectorize -flto -c bloom/bloom.cpp -o bloom.o
@@ -59,3 +66,45 @@ bsgsd:
 	g++ -m64 -march=native -mtune=native -mssse3 -Wall -Wextra -Wno-deprecated-copy -Ofast -o hash/sha256_sse.o -ftree-vectorize -flto -c hash/sha256_sse.cpp
 	g++ -m64 -march=native -mtune=native -mssse3 -Wall -Wextra -Wno-deprecated-copy -Ofast -ftree-vectorize -o bsgsd bsgsd.cpp base58.o rmd160.o hash/ripemd160.o hash/ripemd160_sse.o hash/sha256.o hash/sha256_sse.o bloom.o oldbloom.o xxhash.o util.o Int.o  Point.o SECP256K1.o  IntMod.o  Random.o IntGroup.o sha3.o keccak.o  -lm -lpthread
 	rm -r *.o
+arm64:
+	g++ -march=armv8-a+simd -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -flto -c oldbloom/bloom.cpp -o oldbloom.o
+	g++ -march=armv8-a+simd -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -flto -c bloom/bloom.cpp -o bloom.o
+	gcc -march=armv8-a+simd -O3 -Wall -Wextra -Wno-unused-parameter -ftree-vectorize -c base58/base58.c -o base58.o
+	gcc -march=armv8-a+simd -O3 -Wall -Wextra -ftree-vectorize -c rmd160/rmd160.c -o rmd160.o
+	g++ -march=armv8-a+simd -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -c sha3/sha3.c -o sha3.o
+	g++ -march=armv8-a+simd -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -c sha3/keccak.c -o keccak.o
+	gcc -march=armv8-a+simd -O3 -Wall -Wextra -ftree-vectorize -c xxhash/xxhash.c -o xxhash.o
+	g++ -march=armv8-a+simd -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -c util.c -o util.o
+	g++ -march=armv8-a+simd -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -c secp256k1/Int.cpp -o Int.o
+	g++ -march=armv8-a+simd -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -c secp256k1/Point.cpp -o Point.o
+	g++ -march=armv8-a+simd -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -c secp256k1/SECP256K1.cpp -o SECP256K1.o
+	g++ -march=armv8-a+simd -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -c secp256k1/IntMod.cpp -o IntMod.o
+	g++ -march=armv8-a+simd -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -flto -c secp256k1/Random.cpp -o Random.o
+	g++ -march=armv8-a+simd -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -flto -c secp256k1/IntGroup.cpp -o IntGroup.o
+	g++ -march=armv8-a+simd -O3 -Wall -Wextra -Wno-deprecated-copy -o hash/ripemd160.o -ftree-vectorize -flto -c hash/ripemd160.cpp
+	g++ -march=armv8-a+simd -O3 -Wall -Wextra -Wno-deprecated-copy -o hash/sha256.o -ftree-vectorize -flto -c hash/sha256.cpp
+	g++ -march=armv8-a+simd -O3 -Wall -Wextra -Wno-deprecated-copy -o hash/ripemd160_sse.o -ftree-vectorize -flto -c hash/ripemd160_sse.cpp
+	g++ -march=armv8-a+simd -O3 -Wall -Wextra -Wno-deprecated-copy -o hash/sha256_sse.o -ftree-vectorize -flto -c hash/sha256_sse.cpp
+	g++ -march=armv8-a+simd -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -o keyhunt keyhunt.cpp base58.o rmd160.o hash/ripemd160.o hash/ripemd160_sse.o hash/sha256.o hash/sha256_sse.o bloom.o oldbloom.o xxhash.o util.o Int.o  Point.o SECP256K1.o  IntMod.o  Random.o IntGroup.o sha3.o keccak.o  -lm -lpthread
+	rm -f *.o
+termux:
+	g++ $(SSE_FLAGS) -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -flto -c oldbloom/bloom.cpp -o oldbloom.o
+	g++ $(SSE_FLAGS) -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -flto -c bloom/bloom.cpp -o bloom.o
+	gcc $(SSE_FLAGS) -O3 -Wall -Wextra -Wno-unused-parameter -ftree-vectorize -c base58/base58.c -o base58.o
+	gcc $(SSE_FLAGS) -O3 -Wall -Wextra -ftree-vectorize -c rmd160/rmd160.c -o rmd160.o
+	g++ $(SSE_FLAGS) -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -c sha3/sha3.c -o sha3.o
+	g++ $(SSE_FLAGS) -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -c sha3/keccak.c -o keccak.o
+	gcc $(SSE_FLAGS) -O3 -Wall -Wextra -ftree-vectorize -c xxhash/xxhash.c -o xxhash.o
+	g++ $(SSE_FLAGS) -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -c util.c -o util.o
+	g++ $(SSE_FLAGS) -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -c secp256k1/Int.cpp -o Int.o
+	g++ $(SSE_FLAGS) -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -c secp256k1/Point.cpp -o Point.o
+	g++ $(SSE_FLAGS) -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -c secp256k1/SECP256K1.cpp -o SECP256K1.o
+	g++ $(SSE_FLAGS) -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -c secp256k1/IntMod.cpp -o IntMod.o
+	g++ $(SSE_FLAGS) -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -flto -c secp256k1/Random.cpp -o Random.o
+	g++ $(SSE_FLAGS) -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -flto -c secp256k1/IntGroup.cpp -o IntGroup.o
+	g++ $(SSE_FLAGS) -O3 -Wall -Wextra -Wno-deprecated-copy -o hash/ripemd160.o -ftree-vectorize -flto -c hash/ripemd160.cpp
+	g++ $(SSE_FLAGS) -O3 -Wall -Wextra -Wno-deprecated-copy -o hash/sha256.o -ftree-vectorize -flto -c hash/sha256.cpp
+	g++ $(SSE_FLAGS) -O3 -Wall -Wextra -Wno-deprecated-copy -o hash/ripemd160_sse.o -ftree-vectorize -flto -c hash/ripemd160_sse.cpp
+	g++ $(SSE_FLAGS) -O3 -Wall -Wextra -Wno-deprecated-copy -o hash/sha256_sse.o -ftree-vectorize -flto -c hash/sha256_sse.cpp
+	g++ $(SSE_FLAGS) -O3 -Wall -Wextra -Wno-deprecated-copy -ftree-vectorize -o keyhunt keyhunt.cpp base58.o rmd160.o hash/ripemd160.o hash/ripemd160_sse.o hash/sha256.o hash/sha256_sse.o bloom.o oldbloom.o xxhash.o util.o Int.o  Point.o SECP256K1.o  IntMod.o  Random.o IntGroup.o sha3.o keccak.o  -lm -lpthread
+	rm -f *.o

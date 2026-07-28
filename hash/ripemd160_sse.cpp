@@ -17,7 +17,11 @@
 
 #include "ripemd160.h"
 #include <string.h>
+#if defined(__aarch64__) || defined(__arm__) || defined(_M_ARM64)
+#include "sse2neon.h"
+#else
 #include <immintrin.h>
+#endif
 
 // Internal SSE RIPEMD-160 implementation.
 namespace ripemd160sse {
