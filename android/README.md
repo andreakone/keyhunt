@@ -40,6 +40,9 @@ android/app/build/outputs/apk/release/app-release-unsigned.apk
 ```
 (o in `app/build/outputs/apk/debug/app-debug.apk` eseguendo `./gradlew assembleDebug`).
 
+### Compilazione immediata in repo
+* **Script Unico (`./build_apk.sh`):** Dalla directory principale della repository puoi eseguire lo script automatizzato `./build_apk.sh`, che compila l'APK (usando Gradle locale o un container Docker) e copia il file finale direttamente nella root della repository con il nome **`keyhunt.apk`**.
+
 ### Compilazione in Android Studio
 1. Apri Android Studio e seleziona **Open an Existing Project**.
 2. Seleziona la cartella `android/` di questa repository.
